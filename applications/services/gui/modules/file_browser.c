@@ -480,8 +480,9 @@ static void
             FileBrowserModel * model,
             {
                 if(model->item_cnt <= BROWSER_SORT_THRESHOLD) {
+                    size_t array_size = items_array_size(model->items);
                     FuriString* selected = NULL;
-                    if(model->item_idx > 0) {
+                    if((model->item_idx > 0) && ((size_t)model->item_idx < array_size)) {
                         selected = furi_string_alloc_set(
                             items_array_get(model->items, model->item_idx)->path);
                     }
@@ -489,7 +490,7 @@ static void
                     items_array_sort(model->items);
 
                     if(selected != NULL) {
-                        for(uint32_t i = 0; i < model->item_cnt; i++) {
+                        for(uint32_t i = 0; i < array_size; i++) {
                             if(!furi_string_cmp(items_array_get(model->items, i)->path, selected)) {
                                 model->item_idx = i;
                                 break;

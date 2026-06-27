@@ -326,8 +326,14 @@ static bool browser_folder_load_full(BrowserWorker* browser, FuriString* path) {
         if(browser->list_load_cb) {
             browser->list_load_cb(browser->cb_ctx, 0);
         }
-        while(storage_dir_read(directory, &file_info, name_temp, FILE_NAME_LEN_MAX) &&
-              storage_file_get_error(directory) == FSE_OK) {
+        while(storage_dir_read(directory, &file_info, name_temp, FILE_NAME_LEN_MAX)) {
+            // Skip a bad/empty entry but keep reading to the end of the directory,
+            // matching the counting pass in browser_folder_init(). Bailing out on the
+            // first non-FSE_OK error here made the load pass stop short while the count
+            // pass kept going, so the two disagreed and the list came up truncated.
+            if((storage_file_get_error(directory) != FSE_OK) || (name_temp[0] == '\0')) {
+                continue;
+            }
             furi_string_set(name_str, name_temp);
             if(browser_filter_by_name(browser, name_str, file_info_is_dir(&file_info))) {
                 furi_string_printf(name_str, "%s/%s", furi_string_get_cstr(path), name_temp);
