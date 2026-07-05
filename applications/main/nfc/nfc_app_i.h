@@ -7,9 +7,9 @@
 
 #include <gui/gui.h>
 #include <gui/view.h>
+#include <assets_icons.h>
 #include <gui/view_dispatcher.h>
 #include <gui/scene_manager.h>
-#include <cli/cli.h>
 #include <notification/notification_messages.h>
 
 #include <gui/modules/submenu.h>
@@ -24,6 +24,7 @@
 #include "views/detect_reader.h"
 #include "views/dict_attack.h"
 #include "views/ndef_text_input.h"
+#include "views/loading_label.h"
 
 #include <nfc/scenes/nfc_scene.h>
 #include "helpers/nfc_detected_protocols.h"
@@ -90,6 +91,8 @@
     (NFC_APP_FOLDER "/assets/mf_ultralight_c_dict_user.nfc")
 #define NFC_APP_MF_ULTRALIGHT_C_DICT_SYSTEM_PATH \
     (NFC_APP_FOLDER "/assets/mf_ultralight_c_dict.nfc")
+
+#define NFC_MFKEY32_APP_PATH (EXT_PATH("apps/NFC/mfkey.fap"))
 
 typedef enum {
     NfcRpcStateIdle,
@@ -181,6 +184,7 @@ struct NfcApp {
     DialogEx* dialog_ex;
     Popup* popup;
     Loading* loading;
+    LoadingLabel* loading_label;
     TextInput* text_input;
     NdefTextInput* ndef_text_input;
     ByteInput* byte_input;
@@ -229,6 +233,7 @@ typedef enum {
     NfcViewDictAttack,
     NfcViewDetectReader,
     NfcViewNdefTextInput,
+    NfcViewLoadingLabel,
 } NfcView;
 
 typedef enum {
@@ -256,6 +261,9 @@ void nfc_blink_stop(NfcApp* nfc);
 
 void nfc_show_loading_popup(void* context, bool show);
 
+// Like nfc_show_loading_popup, but with a text label beside the spinner (e.g. naming a slow load).
+void nfc_show_loading_label_popup(void* context, const char* text, bool show);
+
 bool nfc_has_shadow_file(NfcApp* instance);
 
 bool nfc_save_shadow_file(NfcApp* instance);
@@ -275,6 +283,8 @@ bool nfc_save_file(NfcApp* instance, FuriString* path);
 void nfc_make_app_folder(NfcApp* instance);
 
 void nfc_append_filename_string_when_present(NfcApp* instance, FuriString* string);
+
+void nfc_app_run_external(NfcApp* nfc, const char* app_path);
 
 #ifdef __cplusplus
 }
