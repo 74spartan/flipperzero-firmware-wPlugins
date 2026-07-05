@@ -487,9 +487,15 @@ static void
             browser->view,
             FileBrowserModel * model,
             {
+                size_t array_size = items_array_size(model->items);
                 if(model->item_cnt <= BROWSER_SORT_THRESHOLD) {
                     FuriString* selected = NULL;
-                    if(model->item_idx > 0) {
+                    // Guard: item_idx is an absolute index into the full list, but the
+                    // items array only holds the currently-loaded window. On a short/partial
+                    // load (storage error or folder changed after the initial count) the
+                    // array can be smaller than item_cnt, so an unchecked read here crashes
+                    // via furi_check inside items_array_get (M-LIB M_ASSERT_INDEX).
+                    if((model->item_idx > 0) && ((size_t)model->item_idx < array_size)) {
                         selected = furi_string_alloc_set(
                             items_array_get(model->items, model->item_idx)->path);
                     }
